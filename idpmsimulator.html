@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I-DPM CYBERACTUATOR | K-PEL Runtime V2.1 — Self-Generating Physical Execution 3.0</title>
+<style>
+  :root {
+    --bg-root: #070b14;
+    --bg-panel: #0d1424;
+    --bg-card: #121c30;
+    --border-subtle: #1e2d4a;
+    --border-accent: #2e4a7d;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-cyan: #38bdf8;
+    --accent-blue: #3b82f6;
+    --accent-violet: #a855f7;
+    --accent-amber: #f59e0b;
+    --accent-emerald: #10b981;
+    --accent-rose: #f43f5e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-root);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  body.director-active,
+  body.director-active * {
+    cursor: none !important;
+  }
+
+  /* Header */
+  header {
+    height: 58px;
+    background: linear-gradient(90deg, #0a101d 0%, #0f182c 50%, #0a101d 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .brand-block {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-badge {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: var(--accent-cyan);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 4px 9px;
+    border-radius: 5px;
+    text-transform: uppercase;
+  }
+
+  .brand-title h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+  }
+
+  .brand-title p {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-accent);
+    color: var(--text-primary);
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover {
+    background: #192742;
+    border-color: var(--accent-cyan);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #0369a1, #1d4ed8);
+  }
+
+  .btn-director {
+    background: rgba(168, 85, 247, 0.15);
+    border-color: rgba(168, 85, 247, 0.6);
+    color: #e9d5ff;
+  }
+
+  .btn-director:hover, .btn-director.active {
+    background: rgba(168, 85, 247, 0.35);
+    border-color: #c084fc;
+    color: #ffffff;
+  }
+
+  .btn-record {
+    background: rgba(244, 63, 94, 0.15);
+    border-color: rgba(244, 63, 94, 0.6);
+    color: #fecdd3;
+  }
+
+  .btn-record:hover, .btn-record.recording {
+    background: rgba(244, 63, 94, 0.45);
+    border-color: #fb7185;
+    color: #ffffff;
+  }
+
+  .rec-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f43f5e;
+    display: inline-block;
+  }
+
+  .recording .rec-dot {
+    animation: pulseRec 1s infinite;
+  }
+
+  @keyframes pulseRec {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.8); }
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 315px 1fr 310px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-subtle);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .sidebar-right {
+    border-right: none;
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  .section-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 12px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-cyan);
+  }
+
+  .zero-app-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .medium-btn {
+    width: 100%;
+    text-align: left;
+    background: #0b111e;
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .medium-btn:last-child {
+    margin-bottom: 0;
+  }
+
+  .medium-btn:hover {
+    border-color: var(--border-accent);
+    background: #10192c;
+  }
+
+  .medium-btn.active {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+    box-shadow: inset 3px 0 0 var(--accent-cyan);
+  }
+
+  .medium-btn .m-title {
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .medium-btn .m-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+
+  /* Guardrail Sliders */
+  .guardrail-box {
+    border-color: rgba(168, 85, 247, 0.4);
+    background: linear-gradient(180deg, rgba(168, 85, 247, 0.07) 0%, var(--bg-card) 100%);
+  }
+
+  .guardrail-box .section-title {
+    color: #d8b4fe;
+  }
+
+  .control-row {
+    margin-bottom: 11px;
+  }
+
+  .control-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 4px;
+    color: var(--text-secondary);
+  }
+
+  .control-label span.val {
+    color: #ffffff;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-violet);
+    cursor: pointer;
+    height: 5px;
+    background: #090e1a;
+    border-radius: 4px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 11px;
+  }
+
+  .toggle-row input {
+    accent-color: var(--accent-emerald);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .action-grid .btn-full {
+    grid-column: span 2;
+    justify-content: center;
+  }
+
+  .btn-anomaly {
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.1);
+    justify-content: center;
+  }
+
+  .btn-anomaly:hover {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: var(--accent-amber);
+  }
+
+  /* Center Viewport */
+  .viewport {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 50% 45%, #0f1b33 0%, #070b14 78%);
+    overflow: hidden;
+  }
+
+  #simCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Right Panel Telemetry & Log */
+  .inspector-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .metric-tile {
+    background: #0b111e;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+
+  .metric-tile .k {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .metric-tile .v {
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: var(--text-primary);
+  }
+
+  .log-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 180px;
+  }
+
+  .log-feed {
+    flex: 1;
+    background: #080d17;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 8px;
+    overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .log-entry {
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(30, 45, 74, 0.5);
+  }
+
+  .log-time {
+    color: var(--text-muted);
+  }
+
+  .log-tag-gen { color: var(--accent-cyan); font-weight: 700; }
+  .log-tag-grd { color: #d8b4fe; font-weight: 700; }
+  .log-tag-ver { color: var(--accent-emerald); font-weight: 700; }
+  .log-tag-alt { color: var(--accent-amber); font-weight: 700; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 14, 0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #0e1628;
+    border: 1px solid var(--border-accent);
+    border-radius: 12px;
+    max-width: 740px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-card h2 {
+    font-size: 18px;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .modal-card .subtitle {
+    font-size: 12px;
+    color: var(--accent-cyan);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .modal-card h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #d8b4fe;
+    margin: 16px 0 6px 0;
+  }
+
+  .modal-card p, .modal-card li {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+
+  .modal-card ul {
+    padding-left: 18px;
+    margin-bottom: 10px;
+  }
+
+  .modal-card li {
+    margin-bottom: 5px;
+  }
+
+  .modal-footer {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 1080px) {
+    .workspace {
+      grid-template-columns: 270px 1fr 270px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-block">
+    <span class="brand-badge">Physical Execution 3.0</span>
+    <div class="brand-title">
+      <h1>I-DPM CYBERACTUATOR &mdash; K-PEL Runtime V2.1</h1>
+      <p>Self-Generating Physical Execution via Closed-Loop Medium Response (R&#8345; &rarr; M&#8345; &rarr; W&#8345; &rarr; R&#8345;&#8330;&#8321;)</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="btnDirector" class="btn btn-director" title="Run hands-free 30-second autonomous demonstration without cursor">
+      &#9654; Auto-Director (30s)
+    </button>
+    <button id="btnRecord" class="btn btn-record" title="Record and download clean 30-second WebM video directly from canvas">
+      <span class="rec-dot"></span> Export 30s Video (.webm)
+    </button>
+    <button id="btnGuide" class="btn">
+      ? Architect's Guide
+    </button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- Left Panel: Medium + Domain Guardrail -->
+  <aside class="sidebar">
+    <div class="section-box">
+      <div class="section-header">
+        <span class="section-title">1. Operational Medium</span>
+        <span class="zero-app-pill">0 Pre-Coded Apps</span>
+      </div>
+      <button class="medium-btn active" data-medium="psyche">
+        <div class="m-title">
+          <span>16 Psyche Metallic Regolith</span>
+          <span style="color:#38bdf8;font-size:10px;">SPACE ISRU</span>
+        </div>
+        <div class="m-sub">Microgravity vacuum &bull; Fe-Ni-PGM &bull; Plume limit</div>
+      </button>
+      <button class="medium-btn" data-medium="subsea">
+        <div class="m-title">
+          <span>Subsea Polymetallic Pulp</span>
+          <span style="color:#38bdf8;font-size:10px;">MARINE</span>
+        </div>
+        <div class="m-sub">Conductive Au/Pt in slurry &bull; Zero-ballast lift</div>
+      </button>
+      <button class="medium-btn" data-medium="biotech">
+        <div class="m-title">
+          <span>Ex Vivo Cell Suspension</span>
+          <span style="color:#38bdf8;font-size:10px;">BIO-FLUID</span>
+        </div>
+        <div class="m-sub">Non-thermal DEP sorting &bull; Homeostasis lock</div>
+      </button>
+      <button id="btnUnknownMedium" class="btn" style="width:100%;justify-content:center;margin-top:4px;font-size:11px;">
+        &#10024; Probe Unknown Heterogeneous Medium
+      </button>
+    </div>
+
+    <div class="section-box guardrail-box">
+      <div class="section-header">
+        <span class="section-title">2. Domain Guardrail Envelope</span>
+        <span style="font-size:10px;color:#d8b4fe;">GOVERNING SPACE</span>
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>Max Cell Power Ceiling</span>
+          <span class="val" id="valPower">14.0 kW</span>
+        </div>
+        <input type="range" id="sliderPower" min="6" max="24" step="0.5" value="14">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span id="lblEnvGuard">Plume / Dust Drift Limit</span>
+          <span class="val" id="valEnvGuard">8.0 %</span>
+        </div>
+        <input type="range" id="sliderEnvGuard" min="2" max="20" step="0.5" value="8">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>Self-Verification Threshold</span>
+          <span class="val" id="valTarget">92 %</span>
+        </div>
+        <input type="range" id="sliderTarget" min="70" max="99" step="1" value="92">
+      </div>
+
+      <div class="toggle-row">
+        <label for="chkSubRelax" style="color:#cbd5e1;cursor:pointer;">
+          Sub-Relaxation Cycle (&tau;<sub>cycle</sub> &le; 0.1&tau;<sub>rel</sub>)
+        </label>
+        <input type="checkbox" id="chkSubRelax" checked>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-header">
+        <span class="section-title">3. Execution Controls</span>
+      </div>
+      <div class="action-grid">
+        <button id="btnToggleRun" class="btn btn-primary btn-full">
+          &#9208; Pause Execution Loop
+        </button>
+        <button id="btnAnomaly" class="btn btn-anomaly">
+          &#9889; Inject Anomaly
+        </button>
+        <button id="btnReset" class="btn" style="justify-content:center;">
+          &#8634; Reset Tensor
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Center Viewport: 37-Cell Canvas -->
+  <main class="viewport">
+    <canvas id="simCanvas"></canvas>
+  </main>
+
+  <!-- Right Panel: Cell State Tensor & Self-Evolution Log -->
+  <aside class="sidebar sidebar-right">
+    <div class="section-box">
+      <div class="section-header">
+        <span class="section-title">Cell State Tensor (M&#8345;)</span>
+        <span id="selCellBadge" style="font-size:11px;font-weight:700;color:#38bdf8;">CELL #01 (CORE)</span>
+      </div>
+      <div class="inspector-grid">
+        <div class="metric-tile">
+          <div class="k">Cell Status</div>
+          <div class="v" id="inspStatus" style="color:#38bdf8;">COLLECTING</div>
+        </div>
+        <div class="metric-tile">
+          <div class="k">Field Output (W&#8345;)</div>
+          <div class="v" id="inspPower">0.0 kW</div>
+        </div>
+        <div class="metric-tile">
+          <div class="k" id="inspEnvKey">Plume Index</div>
+          <div class="v" id="inspEnvVal">1.2 %</div>
+        </div>
+        <div class="metric-tile">
+          <div class="k">Yield Verified</div>
+          <div class="v" id="inspYield">0.0 %</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-box log-container">
+      <div class="section-header">
+        <span class="section-title">Self-Evolution Trace</span>
+        <span style="font-size:10px;color:var(--text-muted);">LIVE K-PEL LOG</span>
+      </div>
+      <div class="log-feed" id="logFeed"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Architect's Guide Modal -->
+<div class="modal-backdrop" id="guideModal">
+  <div class="modal-card">
+    <h2>I-DPM CYBERACTUATOR &mdash; Architect's Guide (K-PEL Runtime V2.1)</h2>
+    <div class="subtitle">From Pre-Programmed Tools to Self-Generating Physical Execution 3.0</div>
+
+    <h3>1. Why There Are Zero Pre-Programmed Apps</h3>
+    <p>
+      Traditional machines hardcode physical tools before manufacturing. Smartphones execute pre-written software apps.
+      <strong>I-DPM CYBERACTUATOR</strong> collapses app creation, tool synthesis, and physical actuation into a single closed causal loop:
+      <strong>R&#8345; &rarr; M&#8345; &rarr; W&#8345; &rarr; R&#8345;&#8330;&#8321;</strong>. Matter itself acts as co-author: the 37-cell hexagonal matrix probes the medium (<em>R&#8345;</em>), builds a real-time state tensor (<em>M&#8345;</em>), and self-generates the required spatiotemporal field topology (<em>W&#8345;</em>) without pre-coded industry scripts.
+    </p>
+
+    <h3>2. The Four Self-Properties ("4 Selfs")</h3>
+    <ul>
+      <li><strong>Self-Generation:</strong> Executive field strategy is synthesized on the fly from the target objective and measured medium impedance.</li>
+      <li><strong>Self-Embodiment:</strong> Reconfigurable electromagnetic, ponderomotive, or dielectrophoretic gradients materialize directly across the 37 hexagonal cells.</li>
+      <li><strong>Self-Verification:</strong> Every cell continuously measures <em>R&#8345;&#8330;&#8321;</em> and automatically shuts down power (emerald state) the instant its local yield threshold is verified.</li>
+      <li><strong>Self-Evolution:</strong> When heterogeneities or anomalies strike, the field vector mutates autonomously in real time.</li>
+    </ul>
+
+    <h3>3. Domain Guardrail Envelope (Admissible Solution Space)</h3>
+    <p>
+      Instead of writing rigid step-by-step programs, engineers define a <strong>Domain Guardrail Envelope</strong> &mdash; a formal boundary of admissible physical actions (power limits, dust/plume ceilings, turbidity caps, or biological thermal limits). Whenever a local cell approaches a guardrail boundary, K-PEL Runtime clamps that cell (violet <strong>GRD</strong> state) and reroutes field energy through neighboring cells.
+    </p>
+
+    <h3>4. Interactive &amp; Hands-Free Modes</h3>
+    <ul>
+      <li><strong>Interactive Sandbox:</strong> Select any medium (or click <em>Probe Unknown Heterogeneous Medium</em>), adjust the Domain Guardrail sliders mid-run, click <em>Inject Anomaly</em>, or click any of the 37 cells to inspect its live tensor values.</li>
+      <li><strong>Auto-Director (30s) &amp; Video Export:</strong> Runs a 30-second cursor-free autonomous showcase (10s Asteroid 16 Psyche ISRU &rarr; 10s Subsea Gold/PGM &rarr; 10s Ex Vivo Bio-Fluid) or exports a clean <code>.webm</code> video file directly from the canvas.</li>
+    </ul>
+
+    <div class="modal-footer">
+      <span>Aleksandr Krimanov &bull; Astra Arctic AI Expedition O&Uuml; &bull; PCT/IB2026/057172</span>
+      <button id="btnCloseGuide" class="btn btn-primary">Close Guide</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Medium Configurations (Physical properties of the incoming environment, not hardcoded scripts)
+  const MEDIA = {
+    psyche: {
+      id: 'psyche',
+      name: '16 Psyche Metallic Regolith',
+      badge: 'SPACE ISRU &bull; MICROGRAVITY',
+      fieldMechanism: 'Ponderomotive + Eddy-Current Radial Funnel',
+      envLabel: 'Plume / Dust Drift Limit',
+      envUnit: '%',
+      envMin: 2, envMax: 18, envDefault: 8.0,
+      powerDefault: 14.5,
+      targetDefault: 92,
+      conductivity: 0.86,
+      relaxationTau: '180 ns',
+      caption: '16 Psyche (Microgravity Vacuum): Zero pre-coded app. Matrix probes Fe-Ni regolith and self-generates a radial ponderomotive funnel under an 8.0% plume guardrail.'
+    },
+    subsea: {
+      id: 'subsea',
+      name: 'Subsea Polymetallic Pulp',
+      badge: 'MARINE &bull; ZERO-BALLAST',
+      fieldMechanism: 'Multi-Frequency Lorentz & Traveling-Wave Trap',
+      envLabel: 'Sediment Turbidity Ceiling',
+      envUnit: ' NTU',
+      envMin: 1, envMax: 15, envDefault: 5.0,
+      powerDefault: 16.0,
+      targetDefault: 94,
+      conductivity: 0.72,
+      relaxationTau: '420 ns',
+      caption: 'Subsea Polymetallic Pulp: Matter response synthesizes selective traveling-wave capture for Au/Pt nuggets while clamping cell power to keep turbidity below 5.0 NTU.'
+    },
+    biotech: {
+      id: 'biotech',
+      name: 'Ex Vivo Cell Suspension',
+      badge: 'BIO-FLUID &bull; HOMEOSTASIS',
+      fieldMechanism: 'Soft Dielectrophoretic (DEP) Potential Well',
+      envLabel: 'Thermal Homeostasis Ceiling',
+      envUnit: ' C',
+      envMin: 35.0, envMax: 41.0, envDefault: 37.5,
+      powerDefault: 8.5,
+      targetDefault: 95,
+      conductivity: 0.45,
+      relaxationTau: '950 ns',
+      caption: 'Ex Vivo Bio-Fluid Sorting: Sub-relaxation cycles synthesize gentle DEP gradients while the Dynamic Homeostasis protocol locks cell temperature at 37.5 C.'
+    },
+    unknown: {
+      id: 'unknown',
+      name: 'Unknown Heterogeneous Sample',
+      badge: 'BLIND PROBE &bull; SELF-SYNTHESIS',
+      fieldMechanism: 'Adaptive Hybrid Impedance-Matched Tensor',
+      envLabel: 'Structural Integrity Limit',
+      envUnit: '%',
+      envMin: 3, envMax: 18, envDefault: 7.5,
+      powerDefault: 13.0,
+      targetDefault: 90,
+      conductivity: 0.65,
+      relaxationTau: '310 ns',
+      caption: 'Unknown Medium Probed: K-PEL Runtime identifies dielectric/conductive pockets in real time and autonomously evolves a custom field topology.'
+    }
+  };
+
+  // State
+  let currentMedium = MEDIA.psyche;
+  let maxPower = 14.5;
+  let envLimit = 8.0;
+  let targetThreshold = 92;
+  let subRelaxation = true;
+  let running = true;
+  let simTime = 0;
+  let cycleCount = 0;
+  let selectedCellId = 1;
+
+  // Director & Recording State
+  let directorActive = false;
+  let directorTime = 0;
+  let directorFlags = {};
+  let mediaRecorder = null;
+  let recordedChunks = [];
+
+  // 37-cell hexagonal axial coordinates (radius 0..3 -> 1 + 6 + 12 + 18 = 37)
+  const cells = [];
+  function buildHexGrid() {
+    cells.length = 0;
+    const coords = [];
+    const R = 3;
+    for (let q = -R; q <= R; q++) {
+      const r1 = Math.max(-R, -q - R);
+      const r2 = Math.min(R, -q + R);
+      for (let r = r1; r <= r2; r++) {
+        const ring = (Math.abs(q) + Math.abs(r) + Math.abs(-q - r)) / 2;
+        const angle = Math.atan2(Math.sqrt(3) * (r + q / 2), 1.5 * q);
+        coords.push({ q, r, ring, angle });
+      }
+    }
+    coords.sort((a, b) => {
+      if (a.ring !== b.ring) return a.ring - b.ring;
+      return a.angle - b.angle;
+    });
+
+    coords.forEach((c, idx) => {
+      const id = idx + 1;
+      const baseEnv = currentMedium.id === 'biotech' ? 36.2 : 0.8;
+      cells.push({
+        id,
+        q: c.q,
+        r: c.r,
+        ring: c.ring,
+        angle: c.angle,
+        x: 0,
+        y: 0,
+        impedance: 42 + Math.random() * 18,
+        power: 0,
+        envMetric: baseEnv + Math.random() * 0.4,
+        yieldPct: id === 1 ? 15 : Math.random() * 8,
+        anomaly: 0,
+        status: id === 1 ? 'COLLECTOR' : 'PROBING', // PROBING, SYNTHESIZING, GUARDRAIL, VERIFIED, COLLECTOR
+        phaseOffset: Math.random() * Math.PI * 2
+      });
+    });
+  }
+
+  // Logging
+  const logFeed = document.getElementById('logFeed');
+  function addLog(tagType, tagText, msg) {
+    const t = simTime.toFixed(1).padStart(5, '0');
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    div.innerHTML = `<span class="log-time">[${t}s]</span> <span class="log-tag-${tagType}">${tagText}</span> ${msg}`;
+    logFeed.prepend(div);
+    while (logFeed.children.length > 38) {
+      logFeed.removeChild(logFeed.lastChild);
+    }
+  }
+
+  function applyMedium(key, silent = false) {
+    currentMedium = MEDIA[key];
+    document.querySelectorAll('.medium-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.medium === key);
+    });
+
+    const sEnv = document.getElementById('sliderEnvGuard');
+    sEnv.min = currentMedium.envMin;
+    sEnv.max = currentMedium.envMax;
+    sEnv.step = currentMedium.id === 'biotech' ? 0.1 : 0.5;
+    sEnv.value = currentMedium.envDefault;
+    envLimit = currentMedium.envDefault;
+
+    const sPow = document.getElementById('sliderPower');
+    sPow.value = currentMedium.powerDefault;
+    maxPower = currentMedium.powerDefault;
+
+    const sTgt = document.getElementById('sliderTarget');
+    sTgt.value = currentMedium.targetDefault;
+    targetThreshold = currentMedium.targetDefault;
+
+    document.getElementById('lblEnvGuard').textContent = currentMedium.envLabel;
+    document.getElementById('inspEnvKey').textContent = currentMedium.id === 'biotech' ? 'Cell Temp' : (currentMedium.id === 'subsea' ? 'Turbidity' : 'Plume Index');
+    updateControlLabels();
+    resetSimulation(true);
+
+    if (!silent) {
+      addLog('gen', 'Rn PROBE:', `${currentMedium.name} detected. Synthesizing ${currentMedium.fieldMechanism} from zero pre-coded apps.`);
+    }
+  }
+
+  function updateControlLabels() {
+    document.getElementById('valPower').textContent = `${maxPower.toFixed(1)} kW`;
+    document.getElementById('valEnvGuard').textContent = `${envLimit.toFixed(1)}${currentMedium.envUnit}`;
+    document.getElementById('valTarget').textContent = `${targetThreshold} %`;
+  }
+
+  function resetSimulation(keepLog = false) {
+    simTime = 0;
+    cycleCount = 0;
+    buildHexGrid();
+    if (!keepLog) {
+      logFeed.innerHTML = '';
+      addLog('gen', 'INIT:', `K-PEL Runtime initialized. Probing medium signature (Rn) within Domain Guardrail.`);
+    }
+  }
+
+  function injectAnomaly(customLabel) {
+    // Pick a cluster of 5-7 cells in ring 2 or 3
+    const centerIdx = 7 + Math.floor(Math.random() * 24);
+    const targetCell = cells[centerIdx];
+    let affected = 0;
+    cells.forEach(c => {
+      const dq = c.q - targetCell.q;
+      const dr = c.r - targetCell.r;
+      const dist = (Math.abs(dq) + Math.abs(dr) + Math.abs(-dq - dr)) / 2;
+      if (dist <= 1 && c.id !== 1) {
+        c.anomaly = 1.0;
+        c.status = 'GUARDRAIL';
+        if (currentMedium.id === 'biotech') {
+          c.envMetric = Math.min(envLimit + 0.35, envLimit * 1.01);
+        } else {
+          c.envMetric = envLimit * 1.08;
+        }
+        affected++;
+      }
+    });
+    const label = customLabel || `Heterogeneous density/impedance spike across ${affected} cells near #${String(targetCell.id).padStart(2, '0')}`;
+    addLog('alt', 'ANOMALY:', `${label}. Mutating field vector & engaging Domain Guardrail clamp.`);
+  }
+
+  // Physics / Causal Loop Step
+  function stepPhysics(dt) {
+    if (!running) return;
+    simTime += dt;
+    cycleCount += Math.round(dt * 1200);
+
+    const efficiency = subRelaxation ? 0.92 : 0.58;
+    const dissipationFactor = subRelaxation ? 0.24 : 0.85;
+    const baseEnv = currentMedium.id === 'biotech' ? 36.1 : 0.6;
+
+    let activeCount = 0;
+    let verifiedCount = 0;
+    let clampedCount = 0;
+
+    // Outer rings feed inner rings toward collector cell #01
+    cells.forEach(c => {
+      if (c.id === 1) {
+        c.status = 'COLLECTOR';
+        c.power = maxPower * 0.35;
+        c.envMetric = baseEnv + 0.3;
+        return;
+      }
+
+      if (c.yieldPct >= targetThreshold) {
+        c.yieldPct = 100;
+        if (c.status !== 'VERIFIED') {
+          c.status = 'VERIFIED';
+          verifiedCount++;
+          if (Math.random() < 0.28) {
+            addLog('ver', 'Rn+1 VERIFIED:', `Cell #${String(c.id).padStart(2, '0')} reached ${targetThreshold}% yield. Auto-cutoff engaged (0 kW).`);
+          }
+        }
+        c.power = 0;
+        c.envMetric += (baseEnv - c.envMetric) * dt * 1.8;
+        c.anomaly = Math.max(0, c.anomaly - dt * 0.5);
+        return;
+      }
+
+      activeCount++;
+      // Initial 1.1s is pure Rn probing
+      if (simTime < 1.1) {
+        c.status = 'PROBING';
+        c.power = 0.8;
+        return;
+      }
+
+      // Compute desired power based on ring wave and anomaly
+      const wave = 0.75 + 0.25 * Math.sin(simTime * 3.5 - c.ring * 1.1 + c.phaseOffset);
+      let desiredPower = maxPower * (0.65 + 0.35 * wave);
+
+      if (c.anomaly > 0.05) {
+        // Guardrail check: clamp power so envMetric stays within guardrail
+        c.status = 'GUARDRAIL';
+        clampedCount++;
+        desiredPower = maxPower * 0.42;
+        c.anomaly = Math.max(0, c.anomaly - dt * 0.28);
+        c.envMetric += (envLimit * 0.94 - c.envMetric) * dt * 2.2;
+      } else {
+        // Normal self-generated synthesis
+        const envRise = (desiredPower / 24) * dissipationFactor * (currentMedium.id === 'biotech' ? 0.55 : 2.6);
+        const targetEnv = baseEnv + envRise * (currentMedium.id === 'biotech' ? 2.4 : 4.2);
+        c.envMetric += (targetEnv - c.envMetric) * dt * 1.5;
+
+        if (c.envMetric >= envLimit * 0.96) {
+          c.status = 'GUARDRAIL';
+          clampedCount++;
+          desiredPower *= 0.48;
+          c.envMetric = envLimit * 0.95;
+        } else {
+          c.status = 'SYNTHESIZING';
+        }
+      }
+
+      c.power = desiredPower;
+      // Yield progression depends on power, efficiency, and outer-to-inner cascade
+      const ringBoost = 1 + (3 - c.ring) * 0.12;
+      const rate = (c.power / 12) * efficiency * ringBoost * 8.2;
+      c.yieldPct = Math.min(100, c.yieldPct + rate * dt);
+    });
+
+    // Update collector yield as average of all cells
+    const avgYield = cells.slice(1).reduce((acc, c) => acc + c.yieldPct, 0) / 36;
+    cells[0].yieldPct = avgYield;
+
+    // Auto-cycle if all 36 outer cells verified in continuous mode
+    if (activeCount === 0 && !directorActive) {
+      addLog('ver', 'BATCH COMPLETE:', `All 36 active cells self-verified. Re-initializing next material batch.`);
+      cells.forEach(c => {
+        if (c.id !== 1) {
+          c.yieldPct = Math.random() * 5;
+          c.status = 'SYNTHESIZING';
+        }
+      });
+    }
+  }
+
+  // 30-Second Auto-Director Timeline (10s Psyche -> 10s Subsea -> 10s Biotech)
+  function stepDirector(dt) {
+    if (!directorActive) return;
+    directorTime += dt;
+
+    // Chapter 1: 0.0 - 10.0s (16 Psyche)
+    if (directorTime < 10.0) {
+      if (!directorFlags.ch1) {
+        directorFlags.ch1 = true;
+        applyMedium('psyche', true);
+        subRelaxation = true;
+        document.getElementById('chkSubRelax').checked = true;
+        addLog('gen', 'DIRECTOR [01/03]:', '16 Psyche Space ISRU — self-generating radial ponderomotive transport.');
+      }
+      if (directorTime >= 4.2 && !directorFlags.anom1) {
+        directorFlags.anom1 = true;
+        injectAnomaly('Regolith silicate-iron pocket spike (Plume Guardrail 8.0%)');
+      }
+    }
+    // Chapter 2: 10.0 - 20.0s (Subsea Gold/PGM)
+    else if (directorTime < 20.0) {
+      if (!directorFlags.ch2) {
+        directorFlags.ch2 = true;
+        applyMedium('subsea', true);
+        addLog('gen', 'DIRECTOR [02/03]:', 'Subsea Polymetallic Pulp — mutating field topology for Au/Pt capture.');
+      }
+      if (directorTime >= 14.2 && !directorFlags.anom2) {
+        directorFlags.anom2 = true;
+        injectAnomaly('Dense clay silt surge (Turbidity Guardrail 5.0 NTU)');
+      }
+    }
+    // Chapter 3: 20.0 - 30.0s (Ex Vivo Bio-Fluid)
+    else if (directorTime < 30.0) {
+      if (!directorFlags.ch3) {
+        directorFlags.ch3 = true;
+        applyMedium('biotech', true);
+        addLog('gen', 'DIRECTOR [03/03]:', 'Ex Vivo Bio-Fluid — sub-relaxation DEP sorting under 37.5 C homeostasis.');
+      }
+      if (directorTime >= 24.2 && !directorFlags.anom3) {
+        directorFlags.anom3 = true;
+        injectAnomaly('Ionic conductivity drift (Thermal Guardrail 37.5 C lock)');
+      }
+    }
+    // End at 30.0s
+    else {
+      stopDirector();
+    }
+  }
+
+  function startDirector(withRecording = false) {
+    directorActive = true;
+    directorTime = 0;
+    directorFlags = {};
+    running = true;
+    document.body.classList.add('director-active');
+    document.getElementById('btnDirector').classList.add('active');
+    document.getElementById('btnDirector').innerHTML = '&#9632; Stop Auto-Director';
+    document.getElementById('btnToggleRun').innerHTML = '&#9208; Pause Execution Loop';
+
+    if (withRecording) {
+      startCanvasRecording();
+    }
+  }
+
+  function stopDirector() {
+    directorActive = false;
+    document.body.classList.remove('director-active');
+    document.getElementById('btnDirector').classList.remove('active');
+    document.getElementById('btnDirector').innerHTML = '&#9654; Auto-Director (30s)';
+    addLog('ver', 'DIRECTOR:', '30-second autonomous showcase completed. Interactive Sandbox unlocked.');
+
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+    }
+  }
+
+  function startCanvasRecording() {
+    try {
+      const stream = canvas.captureStream(30);
+      recordedChunks = [];
+      const options = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 5000000 }
+        : { mimeType: 'video/webm', videoBitsPerSecond: 4000000 };
+      mediaRecorder = new MediaRecorder(stream, options);
+      mediaRecorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'KPEL_CyberActuator_SelfGen_30s_EN.webm';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        const btnRec = document.getElementById('btnRecord');
+        btnRec.classList.remove('recording');
+        btnRec.innerHTML = '<span class="rec-dot"></span> Export 30s Video (.webm)';
+        addLog('ver', 'EXPORT:', 'Downloaded KPEL_CyberActuator_SelfGen_30s_EN.webm');
+      };
+      mediaRecorder.start();
+      const btnRec = document.getElementById('btnRecord');
+      btnRec.classList.add('recording');
+      btnRec.innerHTML = '<span class="rec-dot"></span> Recording 30s...';
+    } catch (err) {
+      addLog('alt', 'WARN:', 'Direct WebM export unavailable in this browser context. Use Auto-Director with screen capture.');
+    }
+  }
+
+  // Rendering on High-DPI Canvas
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function drawHexagon(cx, cy, radius, fill, stroke, lineWidth = 1.5) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 3) * i - Math.PI / 6;
+      const vx = cx + radius * Math.cos(ang);
+      const vy = cy + radius * Math.sin(ang);
+      if (i === 0) ctx.moveTo(vx, vy);
+      else ctx.lineTo(vx, vy);
+    }
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.lineWidth = lineWidth;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+  }
+
+  function render() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const W = rect.width;
+    const H = rect.height;
+
+    // Background fill (important for WebM video export transparency prevention)
+    ctx.fillStyle = '#080d18';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial grid glow
+    const grad = ctx.createRadialGradient(W / 2, H * 0.48, 20, W / 2, H * 0.48, Math.min(W, H) * 0.55);
+    grad.addColorStop(0, 'rgba(30, 58, 110, 0.24)');
+    grad.addColorStop(1, 'rgba(7, 11, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top Causal Loop Pipeline Bar (Rn -> Mn -> Wn -> Rn+1)
+    const stages = [
+      { code: 'Rn', label: 'Medium Response', active: simTime < 1.1 },
+      { code: 'Mn', label: 'State Tensor', active: simTime >= 1.1 && Math.floor(simTime * 4) % 4 === 1 },
+      { code: 'Wn', label: 'Self-Embodied Field', active: simTime >= 1.1 && Math.floor(simTime * 4) % 4 === 2 },
+      { code: 'Rn+1', label: 'Self-Verification', active: simTime >= 1.1 && Math.floor(simTime * 4) % 4 === 3 }
+    ];
+    const barW = Math.min(620, W - 40);
+    const startX = (W - barW) / 2;
+    const stepW = barW / 4;
+
+    stages.forEach((st, i) => {
+      const bx = startX + i * stepW + 4;
+      const bw = stepW - 8;
+      const by = 14;
+      const bh = 34;
+
+      ctx.fillStyle = st.active ? 'rgba(56, 189, 248, 0.18)' : 'rgba(15, 23, 42, 0.85)';
+      ctx.strokeStyle = st.active ? '#38bdf8' : '#1e2d4a';
+      ctx.lineWidth = st.active ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = st.active ? '#38bdf8' : '#94a3b8';
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(st.code, bx + 9, by + 21);
+
+      ctx.fillStyle = st.active ? '#ffffff' : '#64748b';
+      ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(st.label, bx + 42, by + 21);
+    });
+
+    // Sub-header status pill
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      `ACTIVE MECHANISM: ${currentMedium.fieldMechanism.toUpperCase()}  |  τ_relax = ${currentMedium.relaxationTau}`,
+      W / 2,
+      66
+    );
+
+    // Compute Hex Geometry
+    const availH = H - (directorActive ? 195 : 145);
+    const availW = W - 60;
+    const hexR = Math.max(20, Math.min(availW / 12.2, availH / 11.2, 42));
+    const centerX = W / 2;
+    const centerY = H * 0.47;
+
+    // Position cells
+    cells.forEach(c => {
+      c.x = centerX + hexR * Math.sqrt(3) * (c.q + c.r / 2);
+      c.y = centerY + hexR * 1.5 * c.r;
+    });
+
+    // Draw Energy / Transport Vectors from active outer cells toward Cell #01
+    cells.forEach(c => {
+      if (c.id === 1 || c.status === 'VERIFIED' || c.status === 'PROBING') return;
+      const pulse = (simTime * 2.2 + c.phaseOffset) % 1;
+      const px = c.x + (centerX - c.x) * pulse;
+      const py = c.y + (centerY - c.y) * pulse;
+
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(centerX, centerY);
+      ctx.strokeStyle = c.status === 'GUARDRAIL'
+        ? 'rgba(168, 85, 247, 0.16)'
+        : 'rgba(56, 189, 248, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = c.status === 'GUARDRAIL' ? '#d8b4fe' : '#38bdf8';
+      ctx.fill();
+    });
+
+    // Draw 37 Hex Cells
+    cells.forEach(c => {
+      let fill = 'rgba(15, 23, 42, 0.92)';
+      let stroke = '#283c63';
+      let lw = 1.4;
+      let tag = `${Math.round(c.yieldPct)}%`;
+
+      if (c.status === 'COLLECTOR') {
+        fill = 'rgba(2, 132, 199, 0.32)';
+        stroke = '#38bdf8';
+        lw = 2.4;
+        tag = 'CORE';
+      } else if (c.status === 'PROBING') {
+        fill = 'rgba(56, 189, 248, 0.14)';
+        stroke = '#38bdf8';
+        tag = 'Rn';
+      } else if (c.status === 'GUARDRAIL') {
+        fill = 'rgba(168, 85, 247, 0.28)';
+        stroke = '#c084fc';
+        lw = 2.0;
+        tag = 'GRD';
+      } else if (c.status === 'VERIFIED') {
+        fill = 'rgba(16, 185, 129, 0.24)';
+        stroke = '#10b981';
+        lw = 1.8;
+        tag = 'VER';
+      } else {
+        const intensity = Math.min(1, c.power / 20);
+        fill = `rgba(14, 116, 144, ${0.18 + intensity * 0.32})`;
+        stroke = '#38bdf8';
+      }
+
+      if (c.id === selectedCellId) {
+        stroke = '#ffffff';
+        lw = 2.6;
+      }
+
+      drawHexagon(c.x, c.y, hexR - 2.5, fill, stroke, lw);
+
+      // Cell ID
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `700 ${Math.max(9, Math.round(hexR * 0.27))}px ui-monospace, monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`#${String(c.id).padStart(2, '0')}`, c.x, c.y - hexR * 0.14);
+
+      // Cell Status / Yield
+      ctx.fillStyle = c.status === 'GUARDRAIL' ? '#e9d5ff'
+        : (c.status === 'VERIFIED' ? '#6ee7b7' : '#38bdf8');
+      ctx.font = `700 ${Math.max(9, Math.round(hexR * 0.26))}px ui-monospace, monospace`;
+      ctx.fillText(tag, c.x, c.y + hexR * 0.34);
+    });
+
+    // Legend Row above bottom telemetry
+    const legendY = H - (directorActive ? 114 : 64);
+    const legends = [
+      { color: '#38bdf8', text: 'Self-Embodied Actuation (Wn)' },
+      { color: '#c084fc', text: 'Domain Guardrail Clamped (GRD)' },
+      { color: '#10b981', text: 'Self-Verified Auto-Off (Rn+1)' }
+    ];
+    const legSpacing = Math.min(220, W / 3.2);
+    const legStart = W / 2 - legSpacing;
+    legends.forEach((lg, idx) => {
+      const lx = legStart + idx * legSpacing;
+      ctx.beginPath();
+      ctx.arc(lx - 72, legendY - 4, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = lg.color;
+      ctx.fill();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(lg.text, lx - 62, legendY);
+    });
+
+    // Bottom Telemetry Bar
+    const totalPower = cells.reduce((s, c) => s + c.power, 0);
+    const verifiedTotal = cells.filter(c => c.status === 'VERIFIED').length;
+    const efficiency = subRelaxation ? 92.4 : 58.1;
+    const telemetryY = H - (directorActive ? 92 : 42);
+    const tW = Math.min(720, W - 36);
+    const tX = (W - tW) / 2;
+
+    ctx.fillStyle = 'rgba(13, 20, 36, 0.92)';
+    ctx.strokeStyle = '#1e2d4a';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(tX, telemetryY, tW, 30, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    const cols = [
+      `COUPLING η: ${efficiency.toFixed(1)}%`,
+      `MATRIX LOAD: ${totalPower.toFixed(1)} kW`,
+      `GUARDRAIL: ${envLimit.toFixed(1)}${currentMedium.envUnit}`,
+      `VERIFIED CELLS: ${verifiedTotal} / 36`
+    ];
+    cols.forEach((txt, i) => {
+      ctx.fillStyle = i === 0 ? '#10b981' : (i === 2 ? '#d8b4fe' : '#e2e8f0');
+      ctx.font = '700 11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(txt, tX + (tW / 4) * (i + 0.5), telemetryY + 19);
+    });
+
+    // Director Mode Cinematic Caption & Progress Bar
+    if (directorActive) {
+      const capY = H - 52;
+      ctx.fillStyle = 'rgba(7, 11, 20, 0.94)';
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(18, capY, W - 36, 42, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Progress bar
+      const pct = Math.min(1, directorTime / 30.0);
+      ctx.fillStyle = '#a855f7';
+      ctx.fillRect(20, capY + 38, (W - 40) * pct, 3);
+
+      ctx.fillStyle = '#e9d5ff';
+      ctx.font = '700 11px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`AUTO-DIRECTOR ${directorTime.toFixed(1)}s / 30.0s`, 30, capY + 16);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(currentMedium.caption, 30, capY + 32);
+    }
+
+    // Update Right Panel Inspector
+    const sel = cells.find(c => c.id === selectedCellId) || cells[0];
+    document.getElementById('selCellBadge').textContent =
+      sel.id === 1 ? 'CELL #01 (CORE)' : `CELL #${String(sel.id).padStart(2, '0')} (RING ${sel.ring})`;
+    const stEl = document.getElementById('inspStatus');
+    stEl.textContent = sel.status;
+    stEl.style.color = sel.status === 'GUARDRAIL' ? '#d8b4fe'
+      : (sel.status === 'VERIFIED' ? '#10b981' : '#38bdf8');
+    document.getElementById('inspPower').textContent = `${sel.power.toFixed(2)} kW`;
+    document.getElementById('inspEnvVal').textContent = `${sel.envMetric.toFixed(1)}${currentMedium.envUnit}`;
+    document.getElementById('inspYield').textContent = `${sel.yieldPct.toFixed(1)} %`;
+  }
+
+  // Canvas Click to Inspect Cell
+  canvas.addEventListener('click', e => {
+    if (directorActive) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let closest = null;
+    let minD = 36;
+    cells.forEach(c => {
+      const d = Math.hypot(c.x - mx, c.y - my);
+      if (d < minD) {
+        minD = d;
+        closest = c;
+      }
+    });
+    if (closest) {
+      selectedCellId = closest.id;
+    }
+  });
+
+  // UI Event Bindings
+  document.querySelectorAll('.medium-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (directorActive) stopDirector();
+      applyMedium(btn.dataset.medium);
+    });
+  });
+
+  document.getElementById('btnUnknownMedium').addEventListener('click', () => {
+    if (directorActive) stopDirector();
+    applyMedium('unknown');
+  });
+
+  document.getElementById('sliderPower').addEventListener('input', e => {
+    maxPower = parseFloat(e.target.value);
+    updateControlLabels();
+  });
+
+  document.getElementById('sliderEnvGuard').addEventListener('input', e => {
+    envLimit = parseFloat(e.target.value);
+    updateControlLabels();
+  });
+
+  document.getElementById('sliderTarget').addEventListener('input', e => {
+    targetThreshold = parseInt(e.target.value, 10);
+    updateControlLabels();
+  });
+
+  document.getElementById('chkSubRelax').addEventListener('change', e => {
+    subRelaxation = e.target.checked;
+    addLog('gen', 'CYCLE MODE:', subRelaxation
+      ? 'Sub-relaxation regime enabled (τ_cycle <= 0.1 τ_rel, coupling ~92%).'
+      : 'Standard dissipative regime (higher thermal/plume load).');
+  });
+
+  document.getElementById('btnToggleRun').addEventListener('click', () => {
+    running = !running;
+    document.getElementById('btnToggleRun').innerHTML = running
+      ? '&#9208; Pause Execution Loop'
+      : '&#9654; Resume Execution Loop';
+  });
+
+  document.getElementById('btnAnomaly').addEventListener('click', () => {
+    injectAnomaly();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (directorActive) stopDirector();
+    resetSimulation(false);
+  });
+
+  document.getElementById('btnDirector').addEventListener('click', () => {
+    if (directorActive) {
+      stopDirector();
+    } else {
+      startDirector(false);
+    }
+  });
+
+  document.getElementById('btnRecord').addEventListener('click', () => {
+    if (directorActive) {
+      stopDirector();
+    } else {
+      startDirector(true);
+    }
+  });
+
+  const modal = document.getElementById('guideModal');
+  document.getElementById('btnGuide').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('btnCloseGuide').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+
+  // Main Animation Loop
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    stepDirector(dt);
+    stepPhysics(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  resizeCanvas();
+  applyMedium('psyche');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
