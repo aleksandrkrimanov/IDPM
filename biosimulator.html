@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I-DPM CYBERACTUATOR — Predictive Physical Execution 3.0</title>
+  <style>
+    :root {
+      --bg-base: #0b0f17;
+      --bg-panel: #111827;
+      --bg-card: #161f32;
+      --bg-elevated: #1e293b;
+      --border-subtle: #1e293b;
+      --border-active: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --orange: #f97316;
+      --orange-dim: rgba(249, 115, 22, 0.15);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.16);
+      --purple: #a78bfa;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #0f172a 0%, #0b0f17 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 20px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand-block h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-tier {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-block p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Architecture Mode Switcher */
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-active);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active-l2 {
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .mode-btn.active-l3 {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .method-banner {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border-active);
+      border-left: 3px solid var(--cyan);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .method-banner strong {
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-origin {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      vertical-align: middle;
+    }
+
+    .tag-observed { color: #38bdf8; border-color: rgba(56, 189, 248, 0.3); background: rgba(56, 189, 248, 0.08); }
+    .tag-computed { color: #a78bfa; border-color: rgba(167, 139, 250, 0.3); background: rgba(167, 139, 250, 0.08); }
+    .tag-conceptual { color: #fbbf24; border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.08); }
+
+    /* Main Workspace Grid */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+      gap: 14px;
+      padding: 14px 20px;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(22, 31, 50, 0.65);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Canvas Container */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 450px;
+      background: radial-gradient(circle at 50% 50%, #111b2e 0%, #090d16 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-dashed {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--purple);
+      display: inline-block;
+    }
+
+    /* Replay Bar */
+    .replay-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border-top: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 11.5px;
+    }
+
+    .replay-bar.visible {
+      display: flex;
+    }
+
+    .replay-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    /* Control Toolbar */
+    .toolbar {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-active);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--cyan);
+      background: #243249;
+    }
+
+    .ctrl-btn.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .ctrl-btn.danger {
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .ctrl-btn.danger:hover {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--rose);
+      color: #fff;
+    }
+
+    .ctrl-btn.accent {
+      border-color: rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+      background: rgba(167, 139, 250, 0.1);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-active);
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-active);
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #0f172a;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 5px;
+      border: 1px solid var(--border-active);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 18%;
+      background: var(--emerald);
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Verification Banner */
+    .status-banner {
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--emerald);
+      background: var(--emerald-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.2s ease;
+    }
+
+    .status-banner.verified {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+    }
+    .status-banner.uncertain {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+    }
+    .status-banner.mismatch {
+      border-color: var(--orange);
+      background: var(--orange-dim);
+    }
+    .status-banner.suspended {
+      border-color: var(--rose);
+      background: var(--rose-dim);
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .status-banner.verified .status-header { color: var(--emerald); }
+    .status-banner.uncertain .status-header { color: var(--amber); }
+    .status-banner.mismatch .status-header { color: var(--orange); }
+    .status-banner.suspended .status-header { color: var(--rose); }
+
+    .status-desc {
+      font-size: 11.5px;
+      color: var(--text-primary);
+    }
+
+    /* Cognitive Candidates */
+    .candidate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .candidate-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .candidate-item.selected {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .candidate-item.suspended-choice {
+      border-color: var(--rose);
+      background: rgba(244, 63, 94, 0.11);
+    }
+
+    .cand-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cand-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .cand-sub {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .cand-metrics {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* Bottom Section: Compiler & Ariadne Loop */
+    .bottom-section {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto 14px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .bottom-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compiler-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .ariadne-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 680px) {
+      .ariadne-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      border-radius: 7px;
+      padding: 8px 7px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-node.active-step {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+    }
+
+    .step-symbol {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--cyan);
+    }
+
+    .step-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .step-explanation {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-active);
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: #080b11;
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.82);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-active);
+      border-radius: 12px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-active);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-section {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      border-radius: 8px;
+    }
+
+    .modal-section h4 {
+      color: var(--cyan);
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+
+    .modal-section p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+:root{--text-muted:#9aabc1}
+body{max-width:1640px;margin:auto}header{position:static}.brand-block h1,.replay-bar,.mode-switcher{flex-wrap:wrap}
+main{align-items:start;grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr)}
+.panel,.sidebar,main>*{min-width:0}.panel-title{letter-spacing:.055em}.sidebar{display:grid;gap:12px}
+#scene{display:block;width:100%;background:radial-gradient(ellipse at 29% 42%,#14283d,#090f1a 72%)}
+button:disabled{opacity:.42;cursor:default}.metric-grid,.compiler-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric-value{font-size:17px;overflow-wrap:anywhere}.metric-label{font-size:11px}
+#note,.tiny{color:#bed0e5;font-size:12px}.card-body{gap:9px;padding:12px}.bottom-section{display:block;padding:0 20px 14px;width:100%;margin:auto}
+#stages{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.step-node{cursor:default;padding:7px 2px}
+#stageNote{min-height:44px;margin:6px 0 0}.ctrl-btn{min-height:32px}.tag-origin{white-space:normal}
+#candidates>div{display:flex;justify-content:space-between;padding:6px 9px;border-radius:4px;gap:5px;font:12px var(--font-mono);color:#abbbcf}
+#candidates .best{background:#113343;color:#70dcff}#candidates>div span:last-child{text-align:right}
+#summary{padding:10px 14px;color:#d9e7f8;background:#10273a;font:12px/1.6 var(--font-mono)}
+#summary b{color:#69d5ff}#replaySlider{min-width:100px}#status{font-size:12px;font-weight:bold;letter-spacing:.04em}
+#sceneWrap{min-height:100px}details{padding:12px 16px}summary{cursor:pointer;color:var(--cyan);font-weight:bold}details p{max-width:95ch;margin:9px 0;color:#c1cee0}footer{overflow-wrap:anywhere}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){main,.bottom-section,header{padding:10px}.sidebar{grid-template-columns:1fr}.brand-block h1{font-size:15px}.step-title{font-size:9px}.step-symbol{font-size:11px}.mode-btn{font-size:11px;padding:6px}.mode-switcher{display:flex}.ctrl-btn{padding:6px 9px}.panel-header{padding:9px}.tag-origin{font-size:10px}.panel-title{font-size:11px}.method-banner{display:block}.toolbar{padding:9px}.metric-label{white-space:normal}}
+</style></head>
+<body>
+<header><div class="header-top"><div class="brand-block"><h1>I-DPM CYBERACTUATOR <span class="badge-tier">K-PEL / R02</span></h1>
+<p>Predictive Physical Execution 3.0 &nbsp;·&nbsp; Krimanov Principle</p></div>
+<div class="mode-switcher" role="group" aria-label="View controller">
+<button id="l2" class="mode-btn">2.0 · Fixed profile</button><button id="l3" class="mode-btn active-l3">3.0 · Reconfigurable matrix</button></div></div>
+<div class="method-banner"><strong>CONCEPTUAL MODEL</strong> Track a moving reference on a virtual surface. Both controllers run in parallel under identical disturbances. All values are dimensionless and simulated. No biological, hardware or timing claims.</div></header>
+<main><section class="panel">
+<div class="panel-header"><div class="panel-title">37-cell matrix &amp; coupled surface</div><span class="tag-origin tag-computed" id="counter"></span></div>
+<div id="sceneWrap" role="img" aria-label="Matrix commands and model responses across the seven central sites"></div>
+<div class="canvas-legend"><span style="color:#c4b5fd">◎ Reference</span><span style="color:#38bdf8">● Initial response</span><span id="lp" style="color:#fbbf24">○ Forecast</span><span id="la" style="color:#34d399">● Outcome</span><span id="le" style="color:#fb7185">━ Residual</span></div>
+<div class="toolbar">
+<div class="btn-row"><button class="ctrl-btn" id="run">▶ Run</button><button class="ctrl-btn" id="pause">Ⅱ Pause</button><button class="ctrl-btn" id="step">Step-by-step</button><button class="ctrl-btn" id="replay">Replay history</button><button class="ctrl-btn danger" id="inject">Introduce uncertainty</button><button class="ctrl-btn" id="reset">Reset</button></div>
+<div class="btn-row"><button class="ctrl-btn accent" id="mute">Disable all 37 cells</button><button class="ctrl-btn" id="audit">Run 90-cycle test</button><button class="ctrl-btn" id="inspect">Architecture inspector</button></div>
+<div id="note" role="status"></div>
+<div class="toggle-row"><label class="toggle-chip"><input id="pred" type="checkbox" checked>Forecast</label><label class="toggle-chip"><input id="actual" type="checkbox" checked>Outcome</label><label class="toggle-chip"><input id="err" type="checkbox" checked>Residual</label><label class="toggle-chip"><input id="links" type="checkbox" checked>Coupling</label><label class="toggle-chip"><input id="showComp" type="checkbox" checked>Compiler</label></div></div>
+<div class="replay-bar" id="replayBar"><b>History</b><input type="range" min="0" max="0" value="0" aria-label="Recorded cycle" id="slider"><span id="record"></span><button class="ctrl-btn" id="exit">Exit replay</button></div>
+<div id="summary" hidden role="status"></div>
+<div class="card-body"><div id="stages"></div><div class="step-explanation" id="stageNote"></div></div>
+</section>
+<aside class="sidebar">
+<section class="panel"><div class="panel-header"><div class="panel-title">Digital twin · centre cell</div><span class="tag-origin tag-observed">SIMULATED</span></div>
+<div class="card-body"><div id="metrics" class="metric-grid"></div><div id="status"></div><p class="tiny" id="explain"></p></div></section>
+<section class="panel"><div class="panel-header"><div class="panel-title">Candidate decisions</div><span class="tag-origin tag-computed">LOWEST SCORE</span></div>
+<div class="card-body"><div id="candidates"></div><p class="tiny" id="model"></p></div></section>
+<section class="panel" id="compiler"><div class="panel-header"><div class="panel-title">Physical Field Compiler</div><span class="tag-origin tag-computed">MODEL OUTPUT</span></div><div class="card-body"><div id="weights" class="compiler-grid"></div><p class="tiny" id="limits"></p></div></section>
+</aside></main>
+<div class="bottom-section"><section class="panel"><div class="panel-header"><div class="panel-title">Tracking error · matched runs</div><span class="tag-origin">MEAN ABSOLUTE DEVIATION / 37 SITES</span></div><div class="card-body"><div id="compare"></div><div id="graph"></div><p id="chartNote" class="tiny"></p></div></section></div>
+<div class="bottom-section"><details id="info" class="panel" style="display:block"><summary>Architecture inspector &amp; model assumptions</summary>
+<p><b>Task.</b> A travelling reference pattern moves across 37 abstract sites. Each site has a signed scalar response. The two controllers start from the same surface and see the same external input. The fixed profile has a single adjustable amplitude. The matrix can change each command independently. The reference intentionally requires spatial variation, so this is a teaching example, not a benchmark of any published instrument.</p>
+<p><b>Coupled response.</b> Each site retains 78% of its previous state and receives 12% of the mean of adjacent sites. The remaining update is the signed command times a local gain, plus an external disturbance. The simulated gain varies with local state and time. The twin estimates the drive response from previous residuals. The centre tile is outlined in white. Blue and amber tiles denote positive and negative drive, respectively. No geometry, field units, material constants or real coils are inferred.</p>
+<p><b>Prediction.</b> Each candidate receives a one-step forecast. Its score is mean absolute deviation from the next reference plus 0.035 times mean absolute drive. The command limit is ±1. The forecast is stored before execution. Residual means outcome minus that exact forecast at the same site and cycle. After the outcome, each gain estimate changes by 0.16 × residual × command / (0.08 + command²), bounded to [0.08, 0.42]. This is online parameter estimation. No neural or quantum-fuzzy controller is implemented.</p>
+<p><b>Decision and verification.</b> Mean absolute residual above 0.035 flags a mismatch. Above 0.09 the next cycle runs without drive. Passive observation continues. An external disturbance lasts 12 cycles. It is hidden from the predictor. These cutoffs are illustrative. Forecast accuracy and task accuracy are separate. A model can predict a poor result accurately.</p>
+<p><b>Test.</b> Two fresh 90-cycle runs of the matrix start identically. One has all commands forced to zero. The test compares outcomes across all sites after each cycle and leaves the live state unchanged. The history stores up to 240 completed cycles. Changing view never restarts either controller. Reset restores the same starting conditions. Playback speed is arbitrary. The design criterion τcycle ≤ 0.1 τrelax is not measured here.</p>
+<p><b>Scope.</b> This illustration of the Ariadne loop is independent of Stanford and Electro-LEV. It does not model cell sorting, biological safety or experimental performance.</p></details></div>
+  <!-- FOOTER ATTRIBUTION -->
+  <footer>
+    Astra Arctic AI Expedition OÜ · Tallinn, Estonia | Inventor: Aleksandr Krimanov |
+    Standard: <a href="https://krimanovprinciple.eu" target="_blank" rel="noopener">krimanovprinciple.eu</a> |
+    ORCID: 0009-0001-8885-8129 |
+    Disclosures: <a href="https://doi.org/10.5281/zenodo.21459555" target="_blank" rel="noopener">DOI: 10.5281/zenodo.21459555</a> ·
+    <a href="https://doi.org/10.5281/zenodo.24874053" target="_blank" rel="noopener">DOI: 10.5281/zenodo.24874053</a>
+  </footer>
+<script>
+"use strict";
+const sites=[];
+for(let r=-3;r<=3;r++)for(let q=-3;q<=3;q++)if(Math.abs(q+r)<=3)sites.push({x:q+r/2,y:r*Math.sqrt(3)/2});
+sites.forEach(a=>a.near=sites.map((b,i)=>Math.abs(Math.hypot(a.x-b.x,a.y-b.y)-1)<1e-6?i:-1).filter(i=>i>=0));
+const centre=18, clamp=(x,a,b)=>Math.max(a,Math.min(x,b)), avg=a=>a.reduce((s,x)=>s+Math.abs(x),0)/a.length;
+const start=()=>({y:sites.map(p=>.16*Math.sin(p.x+p.y+.5)),gain:sites.map(()=>.21),last:0});
+function sample(n,burst,mute){
+ const a=n*.053;
+ return {n,mute,burst,goal:sites.map(p=>.6*Math.cos(.78*p.x*Math.cos(a)+.78*p.y*Math.sin(a)-a*1.6)),
+ shock:sites.map((p,i)=>(burst ? .205*Math.cos(n*.48+p.x):0)+.004*Math.sin(i+3*a))};
+}
+function observe(s,z,tier){
+ const y=s.y.slice(), gain=s.gain.slice();
+ return {tier,n:z.n,y,gain,last:s.last,goal:z.goal,muted:z.mute,burst:z.burst,
+ free:sites.map((p,i)=>.78*y[i]+.12*p.near.reduce((sum,k)=>sum+y[k],0)/p.near.length)}
+}
+function plan(v){
+ const diff=v.goal.map((x,i)=>x-v.free[i]), fixed=clamp(diff.reduce((a,b)=>a+b,0)/v.gain.reduce((a,b)=>a+b,0),-1,1);
+ v.options=[0,.35,.7,1].map(k=>{
+  const u=diff.map((x,i)=>k*(v.tier===2?fixed:clamp(x/v.gain[i],-1,1)));
+  const forecast=v.free.map((x,i)=>x+u[i]*v.gain[i]);
+  return {k,u,forecast,score:avg(forecast.map((x,i)=>x-v.goal[i]))+.035*avg(u)}
+ });
+ v.hold=v.last>.09;
+ v.choice=v.muted||v.hold?0:v.options.reduce((best,c,i)=>c.score<v.options[best].score?i:best,0)
+}
+function compile(v){
+ const c=v.options[v.choice];v.u=c.u.slice();v.pred=c.forecast.slice();
+ v.active=v.u.filter(x=>Math.abs(x)>1e-9).length
+}
+function execute(v,z){
+ v.out=v.free.map((x,i)=>x+v.u[i]*(.26+.041*Math.cos(v.y[i]*3+i*.3+z.n*.018))+z.shock[i]);
+}
+function verify(v){
+ v.res=v.out.map((x,i)=>x-v.pred[i]);v.mae=avg(v.res);
+ v.track=avg(v.out.map((x,i)=>x-v.goal[i]));
+ const gain=v.gain.map((x,i)=>clamp(x+.16*v.res[i]*v.u[i]/(.08+v.u[i]**2),.08,.42));
+ v.newGain=gain;return {y:v.out.slice(),gain:gain.slice(),last:v.mae}
+}
+function bench(){
+ let states=[start(),start()],n=0,phase=0,views=[],z,burst=0,muted=false;
+ return {get phase(){return phase}, get views(){return views},get n(){return n},get muted(){return muted},
+ toggle(){muted=!muted},inject(){burst=12},
+ step(){
+  if(!phase){z=sample(n+1,burst>0,muted);if(burst)burst--;views=states.map((s,i)=>observe(s,z,i+2))}
+  else if(phase===1)views.forEach(plan);
+  else if(phase===2)views.forEach(compile);
+  else if(phase===3)views.forEach(v=>execute(v,z));
+  else {states=views.map(verify);n++}
+  phase=(phase+1)%5;return views
+ },cycle(){do{this.step()}while(phase);return views}
+ }
+}
+function test(){
+ const a=bench(),b=bench();b.toggle();let d=0,s=0,t=0,count=0;
+ for(let n=0;n<90;n++){const x=a.cycle()[1],y=b.cycle()[1];const gap=avg(x.out.map((p,i)=>p-y.out[i]));d+=gap;if(gap>1e-10)count++;s+=x.track;t+=y.track}
+ return [count,d/90,s/90,t/90]
+}
+</script>
+<script>
+const $=id=>document.getElementById(id),fmt=x=>x==null?'—':x.toFixed(4),put=(id,val)=>$(id).textContent=val;
+let engine=bench(),log=[],idx=1,running=true,replay=-1;
+const phases=['Read','Predict','Compile','Apply','Verify'],symbols=['Rₙ','Mₙ','Wₙ','Action','Rₙ₊₁'];
+const desc=['Read the surface and neighbours. The reference is set for the next cycle.','Score four forecasts using the current gain estimates. An override can require zero drive.','Freeze the selected 37 commands and the corresponding forecast before execution.','Advance the independent surface model. The forecast remains unchanged.','Compare outcome with the stored forecast and update the estimated response for the next cycle.'];
+const cyan='#38bdf8',gold='#fbbf24',green='#34d399',red='#fb7185',purple='#c4b5fd',muted='#a3b6d2';
+function textAt(x,y,str,color=muted,size=12,anchor='start'){return '<text x="'+x+'" y="'+y+'" font-family="monospace" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'">'+str+'</text>'}
+function line(x,y,u,v,c,w=1){return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+function svg(w,h,inner){return '<svg xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'">'+inner+'</svg>'}
+function scene(v){
+ const small=$('sceneWrap').clientWidth<590, w=small?380:760,h=small?664:384;
+ let s='<rect width="100%" height="100%" fill="#0b1423"/>'+textAt(17,26,'01 / SIGNED DRIVE',cyan)+textAt(356,26,'37 SITES',muted,11,'end');
+ const coords=sites.map(p=>[189+p.x*47,185+p.y*47]);
+ if($('links').checked)sites.forEach((p,i)=>p.near.forEach(j=>{if(i<j)s+=line(...coords[i],...coords[j],'#517593',2)}));
+ coords.forEach(([x,y],i)=>{
+  let u=v.u?v.u[i]:0,c=u>=0?cyan:gold;
+  const pts=Array.from({length:6},(_,k)=>[x+24*Math.sin(k*Math.PI/3),y+24*Math.cos(k*Math.PI/3)].join(',')).join(' ');
+  s+='<polygon points="'+pts+'" fill="#132338"/><polygon points="'+pts+'" fill="'+c+'" fill-opacity="'+Math.abs(u)*.86+'" stroke="'+(i===18?'white':Math.abs(u)>.001?c:'#38526a')+'" stroke-width="'+(i===18?2:1)+'"/>';
+  s+=textAt(x,y+3,v.u?(u===0?'0':Math.abs(u)<.005?'~0':(u>0?'+':'−')+Math.abs(u).toFixed(2).replace(/^0/, '')):'·',Math.abs(u)>.76?'#08141d':'#edf5ff',10,'middle')
+ });
+ s+=textAt(28,357,'− Negative',gold)+textAt(189,357,'Centre #19','#fff',11,'middle')+textAt(350,357,'+ Positive',cyan,12,'end');
+ s+='<g transform="translate('+(small?'0 365':'375 32')+')">'+textAt(17,24,'02 / SURFACE RESPONSE',green)+textAt(356,24,'7 CENTRAL SITES',muted,11,'end');
+ let scale=Math.max(.8,...[v.y,v.out,v.pred,v.goal].filter(Boolean).flat().map(Math.abs))*1.12;
+ const px=k=>52+k*48,py=t=>151-103*t/scale;
+ for(const n of [-1,-.5,0,.5,1])s+=line(45,py(n*scale),349,py(n*scale),n?'#23334b':'#42627a')+textAt(39,py(n*scale)+4,(n*scale).toFixed(2),muted,10,'end');
+ s+=line(px(3),42,px(3),260,'#527793');
+ for(let k=0;k<7;k++){
+  s+=textAt(px(k),278,'#'+(16+k),k===3?'white':muted,11,'middle');
+  if(v.res&&$('err').checked)s+=line(px(k),py(v.out[k+15]),px(k),py(v.pred[k+15]),red,4)
+ }
+ function curve(a,c,r,dash){
+  if(!a)return;let pts=a.slice(15,22).map((y,k)=>[px(k),py(y)]);
+  s+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2" '+(dash?'stroke-dasharray="5 4"':'')+'/>';
+  for(const [x,y] of pts)s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(dash?'none':c)+'" stroke="'+c+'" stroke-width="1.7"/>'
+ }
+ curve(v.goal,purple,8,true);curve(v.y,cyan,3,false);if($('pred').checked)curve(v.pred,gold,5.7,true);if($('actual').checked)curve(v.out,green,2.4,false);
+ s+='</g>'; $('sceneWrap').innerHTML=svg(w,h,s)
+}
+function boxes(id,rows){$(id).innerHTML=rows.map(([k,a])=>'<div class="metric-box"><div class="metric-label">'+k+'</div><div class="metric-value">'+a+'</div></div>').join('')}
+function paint(){
+ const past=replay>=0, pair=past?log[replay]:engine.views,v=pair[idx],stage=past?4:(engine.phase+4)%5;
+ put('counter',(past?'REPLAY':running?'RUNNING':'PAUSED')+' / '+v.tier+'.0 / CYCLE '+v.n);
+ for(const id of ['run','pause','step','inject','mute','replay'])$(id).disabled=past;
+ $('replay').disabled=past||!log.length||engine.phase!==0;
+ $('run').classList.toggle('active',running);$('pause').classList.toggle('active',!running&&!past);
+ $('l2').classList.toggle('active-l2',idx===0);$('l3').classList.toggle('active-l3',idx===1);
+ $('replayBar').classList.toggle('visible',past);put('record',(replay+1)+' / '+log.length);
+ put('mute',(past?v.muted:engine.muted)?'Enable all 37 cells':'Disable all 37 cells');
+ $('stages').innerHTML=phases.map((name,i)=>'<div class="step-node '+(i===stage?'active-step':'')+'"><div class="step-symbol">'+symbols[i]+'</div><div class="step-title">'+name+'</div></div>').join('');
+ put('stageNote',desc[stage]);scene(v);
+ boxes('metrics',[['Initial Rₙ',fmt(v.y[centre])],['Forecast for n+1',fmt(v.pred?.[centre])],['Outcome Rₙ₊₁',fmt(v.out?.[centre])],['Signed residual',fmt(v.res?.[centre])]]);
+ let state=!v.res?'Pending verification':v.mae>.035?'Forecast mismatch':'Forecast within tolerance';
+ put('status',state);$('status').style.color=!v.res?muted:v.mae>.035?red:green;
+ put('explain','Mean absolute forecast error across 37 sites / '+fmt(v.mae)+' · tolerance 0.035'+(v.mae>.09?' · Next cycle suspended.':''));
+ $('candidates').innerHTML=v.options?v.options.map((o,i)=>'<div class="'+(v.choice===i?'best':'')+'"><span>'+(v.choice===i?'▶ ':'')+['Passive','35% drive','70% drive','Full drive'][i]+'</span><span>'+fmt(o.score)+'</span></div>').join(''):'Awaiting prediction';
+ put('model','Estimated gain at #19  '+fmt(v.gain[centre])+' → '+fmt(v.newGain?.[centre])+'.  '+(v.muted?'Manual override.':v.hold?'Previous residual exceeded 0.09.':'Forecast cost includes drive effort.'));
+ $('compiler').style.display=$('showComp').checked?'':'none';
+ boxes('weights',[['Active sites',v.u?v.active+' / 37':'—'],['Mean |drive|',v.u?fmt(avg(v.u)):'—'],['Centre command',fmt(v.u?.[centre])],['Tracking error',fmt(v.track)]]);
+ put('limits',v.muted?'All commands disabled by user.':v.hold?'Execution suspended · passive observation.':v.u?(v.active?'Applied limit ±1 · '+(idx?'individual commands':'shared command'):'Passive candidate selected.'):'Commands pending.');
+ const end=past?replay+1:log.length,tail=log.slice(Math.max(0,end-100),end);
+ const last=tail[tail.length-1];put('compare','2.0  Fixed   '+fmt(last?.[0].track)+'     /     3.0  Matrix   '+fmt(last?.[1].track));
+ const W=$('graph').clientWidth<540?340:900;
+ let g='',top=Math.max(.1,...tail.flat().map(x=>x.track))*1.1;
+ for(const ratio of [0,.5,1])g+=line(55,94-ratio*78,W-12,94-ratio*78,'#30445b')+textAt(47,98-ratio*78,(ratio*top).toFixed(3),muted,10,'end');
+ const X=i=>55+i*(W-67)/Math.max(1,tail.length-1);
+ tail.forEach((p,i)=>{if(p[0].burst)g+=line(X(i),10,X(i),94,'#602c42',Math.max(1,X(1)-X(0)))});
+ [gold,cyan].forEach((c,j)=>{if(tail.length){const points=tail.map((p,i)=>X(i)+','+(94-78*p[j].track/top));g+='<polyline points="'+points.join(' ')+'" stroke="'+c+'" fill="none" stroke-width="2"/><circle cx="'+X(tail.length-1)+'" cy="'+(94-78*last[j].track/top)+'" r="3" fill="'+c+'"/>'}});
+ $('graph').innerHTML=svg(W,108,g);put('chartNote','Amber · fixed     /     Blue · matrix     /     Shading · disturbance     /     '+(last?'Completed cycles '+tail[0][0].n+'–'+last[0].n:'Awaiting first completed cycle'));
+}
+function advance(single=false){
+ if(!engine.phase)put('note','');
+ const pair=single?engine.step():engine.cycle();
+ if(!engine.phase){log.push(pair);if(log.length>240)log.shift()}
+ if(pair[0].burst&&!$('note').textContent)put('note','Disturbance active · identical input for both controllers.');
+ paint()
+}
+function click(id,fn){$(id).onclick=fn}
+click('l2',()=>{idx=0;paint()});click('l3',()=>{idx=1;paint()});
+click('pause',()=>{running=false;paint()});click('run',()=>{running=true;paint()});
+click('step',()=>{running=false;advance(true)});
+click('inject',()=>{engine.inject();put('note','Disturbance queued for 12 cycles starting at the next read.');if(!running&&!engine.phase)advance()});
+click('mute',()=>{engine.toggle();put('note','Drive override changes at the next read.');if(!running&&!engine.phase)advance();else paint()});
+click('reset',()=>{log=[];engine=bench();running=false;replay=-1;$('summary').hidden=true;advance(true)});
+click('replay',()=>{running=false;replay=log.length-1;$('slider').max=replay;$('slider').value=replay;put('note','Reviewing saved cycles. Exit replay to continue.');paint()});
+$('slider').oninput=e=>{replay=Number(e.target.value);paint()};
+click('exit',()=>{replay=-1;put('note','Live state restored. Press Run to resume.');paint()});
+click('inspect',()=>{$('info').open=true;$('info').scrollIntoView({block:'start'})});
+click('audit',()=>{const [count,d,x,y]=test();$('summary').hidden=false;$('summary').innerHTML='<b>Independent 3.0 test · '+count+'/90 cycles differ</b><br>Mean absolute change in response '+fmt(d)+'<br>Mean tracking error · enabled '+fmt(x)+' / disabled '+fmt(y)+'<br>Fresh deterministic runs. No disturbance. Live simulation unchanged.'});
+for(const k of ['pred','actual','err','links','showComp'])$(k).onchange=paint;
+window.addEventListener('resize',paint);advance();setInterval(()=>{if(running&&replay<0)advance()},180);
+</script></body></html>
