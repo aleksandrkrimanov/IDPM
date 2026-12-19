@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>I-DPM Technology · Krimanov CyberActuator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060c14;color:#edf5ff;font:16px Arial,sans-serif;--a:#53ede0;--b:#253443;--m:#a0b3c9}main{max-width:1510px;margin:auto;padding:0 3vw 32px}header,.row,nav,.bar,.stage,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid var(--b)}b{font-size:18px}strong{color:var(--a)}.logo{display:flex;gap:3px;transform:skew(-22deg);margin:0 6px}.logo i{width:7px;height:26px;background:var(--a)}.logo i:nth-child(2){height:19px;margin-top:7px}.push{margin-left:auto}button,select{cursor:pointer;color:inherit;background:#101d2b;border:1px solid #304155;border-radius:7px;padding:10px 13px;font:inherit;font-size:14px}button:hover,select:hover{border-color:var(--a)}button.on{color:var(--a);background:#103034;border-color:#257674}.go{background:var(--a);font-weight:bold;color:#041b21}.bar{margin:23px 0 17px}h1{font-size:clamp(23px,2.1vw,34px);margin:4px 0;letter-spacing:-.7px}small,.muted,footer{font-size:13px;color:var(--m);line-height:1.55}.mono,output,.value{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}nav{gap:4px}nav button{background:none;border-color:transparent;color:var(--m)}.grid{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:16px}article,aside,details,.metric{border:1px solid var(--b);background:#0b1521;border-radius:13px;overflow:hidden}article{display:flex;flex-direction:column}.stage{padding:14px 16px;border-bottom:1px solid var(--b)}.stage button{padding:8px 11px}.scene{position:relative;flex:1;background:radial-gradient(ellipse at 50% 45%,#102d40,#060e19 72%);min-height:395px}canvas{width:100%;height:100%;position:absolute}.hud,.caption{position:absolute;left:18px;right:18px;pointer-events:none}.hud{top:15px}.caption{bottom:13px;line-height:1.4}.caption b{font-size:16px}.caption small{display:block}.loop{display:grid;grid-template-columns:repeat(4,1fr);background:#101d2b}.loop span{padding:13px 4px;border-top:2px solid #293b4b;text-align:center;font-size:14px;color:var(--m)}.loop em{font: bold 16px monospace;margin-right:6px}.tools{padding:11px 15px}.tools button{padding:8px 10px}.tools small{flex:1;min-width:120px}aside{padding:18px}aside b{font-size:17px}label{font-size:14px;display:block;margin:15px 0 0}output{color:var(--a);float:right}input{accent-color:var(--a);cursor:pointer}input[type=range]{width:100%;margin:9px 0 0;height:5px;display:block}.checks{margin:19px 0 12px;border-top:1px solid var(--b)}.checks label{margin:10px 0}.checks input{vertical-align:middle;width:16px;height:16px;margin:0 8px 0 0}aside button{width:100%;margin-top:7px}.alarm{color:#ffbd75;border-color:#775533;background:#281f19}#heat{margin-top:14px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.metric{padding:16px}.value{font-size:clamp(20px,2vw,31px);margin:7px 0;color:#fff}.metric:first-child .value{color:var(--a)}.track{background:#203145;border-radius:3px;height:5px;margin:10px 0 4px;overflow:hidden}.track div{height:100%;background:var(--a)}details{padding:15px 18px;margin:10px 0;line-height:1.55;color:#beccdc}summary{cursor:pointer;color:#f3f7ff}footer{margin-top:20px}a{color:var(--a)}p{max-width:1000px}#copybox{width:100%;background:#102030;color:white;padding:10px}#clock{color:#ffca84}#notice{color:#ffca84}button:disabled{opacity:.5;cursor:default}
+@media(max-width:980px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:12px 25px}aside .row,aside #heat{grid-column:1/-1}.checks{margin:0}.bar nav{margin-left:0}.metrics{grid-template-columns:1fr 1fr}nav{overflow:auto;flex-wrap:nowrap;max-width:100%}nav button{white-space:nowrap}.scene{min-height:430px}}
+@media(max-width:600px){header b{font-size:15px}header{gap:6px;padding:13px 0}header button,select,.stage button{padding:8px;font-size:13px}.stage{padding:10px;gap:6px}.scene{min-height:368px}.hud,.caption{left:10px;right:10px}.loop span{font-size:12px}.loop em{display:block;margin:0 0 5px}aside{display:block}.checks{margin-top:20px}.caption b{font-size:14px}.metric{padding:11px}.bar{margin:14px 0}.tools{padding:8px}#brand{width:calc(100% - 55px)}.tools small{min-width:100%}small{font-size:12px}}
+#why{color:#c6d9e7;font-size:15px;line-height:1.45;flex:1;min-width:215px}#legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#b1c6d8;padding:9px 16px 0}#guide{margin:0 0 12px;padding:12px 15px}#guide summary{color:var(--a);font-size:14px}#guide ol{padding-left:22px}#guide li{margin:6px 0}#guide p{font-size:14px;margin:6px 0}#split{padding:14px 0;line-height:1.55;font-size:14px}#split .track{display:flex;height:8px}#split .row{gap:4px 20px}footer{overflow-wrap:anywhere}#split b{font-size:15px}#guide .row{gap:8px 18px}#guide summary{font-weight:bold}#guide .row:has(#why[hidden]){display:none}</style><main><header><div class="logo"><i></i><i></i><i></i></div><b id="brand"><strong>I-DPM</strong> Technology &nbsp; / &nbsp; Krimanov CyberActuator</b><button class="push" id="share"></button><button class="go" id="demo"></button></header>
+<input hidden id="copybox" readonly><div id="notice"></div>
+<div class="bar"><div><small class="mono" id="tag"></small><h1 id="title"></h1></div><nav class="push" id="nav"></nav></div>
+<div class="row" style="margin-bottom:10px"><div id="why"></div><button id="help" onclick="$('guide').open=!$('guide').open"></button></div><details id="guide"><summary id="gs"></summary><div id="instructions"></div></details><div class="grid"><article><div class="stage"><div class="row" id="modes"></div><select class="push" id="layout" aria-label="Matrix"></select></div>
+<div class="scene"><canvas id="cv"></canvas><div class="hud"><strong class="mono" id="target"></strong> <span class="mono" id="clock"></span><br><small id="feed"></small></div><div class="caption"><b id="action"></b><small id="info"></small></div></div>
+<div class="loop" id="loop"></div><div id="legend"></div><div class="tools"><button id="pause"></button><button id="reset"></button><small id="status"></small><button id="compare"></button></div></article>
+<aside><div class="row"><b id="settings"></b><select class="push" id="state" aria-label="Material"></select></div><div id="sliders" style="display:contents"></div>
+<div class="checks"><label><input id="verify" type="checkbox" checked><span id="vtext"></span></label><label><input id="disable" type="checkbox"><span id="dtext"></span></label></div><div><button id="fault" class="alarm"></button><button id="hot"></button></div><div id="heat" class="muted"></div></aside></div>
+<div id="metrics" class="metrics"></div><div id="split"></div><div id="balance"></div><details><summary id="math"></summary><div id="formula"></div></details><details><summary id="bench"></summary><div id="spec"></div></details>
+<footer>Aleksandr Krimanov · Astra Arctic AI Expedition OÜ · PCT/IB2026/057172 · EAPO 016104 · <a href="https://zenodo.org/records/21459555">Zenodo</a> · <a href="mailto:a.krimanov@aaaexpedition.eu">a.krimanov@aaaexpedition.eu</a> · <a href="mailto:a.krimanov@krimanovprinciple.eu">a.krimanov@krimanovprinciple.eu</a></footer></main>
+<script>
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search),names=['weee','space','water','terrestrial','bio'], put=(i,s)=>$(i).textContent=s,html=(i,s)=>$(i).innerHTML=s
+let retried=false;let env=names.includes(q.get('env'))?q.get('env'):'weee',post=q.get('stage')==='post',cmp=q.get('mode')==='compare',matrix=37,paused=false,t=0,last=0,movie=false,chapter=-1,fail=-100,over=-100,retries=0,miss=0,checked=false,p={},phase=0,color=['#4cefe3','#9e9aff','#ffba64','#7dea97'],model,base
+const ranges=[[1,90,18],[0,100,30],[1,100,45],[10,100,65],[1,4,3],[0,100,96]]
+function reset(){t=0;fail=over=-100;retries=miss=0;checked=false;paused=false;chapter=-1;last=0}
+function setup(){
+document.documentElement.lang='en'
+let w=env==='weee',k=names.indexOf(env)
+put('share','↗ Share');put('demo',movie?'■ End tour':'▶ Tour · 90 s')
+put('tag','MODEL SIMULATION'+'  /  '+(w&&!post?'OIC0011 · CYBERACTUATOR-REE':'K-PEL · Rₙ → Mₙ → Wₙ → Rₙ₊₁'))
+put('title',['Electronic waste','16 Psyche','Seabed','Terrestrial processing','Biological medium · ex vivo'][k])
+html('nav',['E-waste','Space','Water','Land','Biological'].map((s,i)=>'<button class="'+(k===i?'on':'')+'" onclick="choose('+i+',false)">'+s+'</button>').join(''))
+let opt=w?['Pre-shredding','Post-shredding']:k===3?['Soil','Clinker']:[[0],['Fe · Ni · Pt'],['Au · Pt'],[],['Cell sorting']][k]
+html('modes',opt.map((s,i)=>'<button class="'+(+post===i?'on':'')+'" onclick="choose('+k+','+!!i+')">'+s+'</button>').join(''))
+html('layout',[37,16,1024].map((n,i)=>'<option value="'+n+'">'+n+' · '+['diagram','bench','array'][i]+'</option>').join(''));$('layout').value=matrix
+put('target',[post?'Au / Ag / Cu / Pt / Pd':'Magnet-rich candidate','Fe / Ni / Pt','Au / Pt',post?'Sintering':'Au / Cu','Target cells'][k])
+put('feed',[post?'PCB and wire fractions · platform extension':'Pre-dismantled motors · NdFeB, ferrite, steel','Regolith · microgravity','Sediment · no bulk lifting',post?'Crushed concrete from demolition · thermal treatment':'Mineral mixture','Dielectrophoretic routing · ex vivo'][k])
+let state=$('state').value
+html('state',(w&&!post?[0]:k===4?[2]:k===2?[2,1]:k===1||post&&k===3?[1]:[1,2]).map(i=>'<option value="'+i+'">'+['Solid','Granular','Slurry'][i]+'</option>').join(''));if([...$('state').options].some(o=>o.value===state))$('state').value=state
+put('settings','Conditions');put('vtext','Verify transfer'+' Rₙ₊₁');put('dtext','Disable ≈20% of cells')
+put('fault','⚡ Inject fault');put('hot','Increase heat');put('compare','Compare'+' ⇄');$('compare').className=cmp?'on':''
+put('reset','↻ Reset')
+html('sliders',['Target fraction','Impurity load','Relative size','Feed rate','Cascades','Accessible share'].map((s,i)=>'<label><output id="o'+i+'"></output>'+s+'<input type="range" id="r'+i+'" min="'+ranges[i][0]+'" max="'+ranges[i][1]+'" value="'+(p[i]??ranges[i][2])+'" oninput="p['+i+']=+this.value;update()"></label>').join(''))
+html('loop',['Sense','Model','Field','Verify'].map((s,i)=>'<span><em>'+['Rₙ','Mₙ','Wₙ','Rₙ₊₁'][i]+'</em>'+s+'</span>').join(''))
+put('math','Model method and limits');put('bench','V9.0 hardware and WEEE bench plan')
+html('spec','<p>37 cells illustrate the loop. Proposed hardware: 16-cell bench and 32 × 32 array. Reference components: '+'Jetson AGX Thor T5000 · Kria K26 · TI LMG3522R030 · AD7380-4 / AD9648.</p>'+'<p>OIC0011: indicative 9 months and €120,000 after partner selection and funding. Calibrate on NdFeB, ferrite and steel, then test mixed batches against fixed settings. Composition requires independent analysis. Early underwater work does not validate WEEE performance.</p><p>Upstream candidates could feed downstream processing such as HPMS / HyProMag. STEINERT EddyC and TOMRA FINDER are sorting references for prepared streams, not measured competitors here.</p>')
+guidance();update()}
+function guidance(){
+let pre=env==='weee'&&!post
+put('why',pre?'Why before shredding? Separate an exposed part while it is still intact, before magnet fragments mix with steel.':'Change conditions and compare responses on the same input.')
+put('help','? Quick start')
+put('gs','Test the model in three steps')
+let tips=['Target mass as a share of the input batch.','Interference from steel or other material, not a mass percentage.','Relative object size, not a measured diameter.','Requested feed. Adaptive control can limit it.','Number of passes on the accessible remainder.','Target share physically accessible after preparation. Enclosed or bonded parts need release first.','Allow a retry on incomplete transfer. Composition is checked separately.','Simulate loss of about one in five cells.']
+let controls=[0,1,2,3,4,5].map(i=>$('r'+i)).concat([$ ('verify'),$('disable')])
+let li=['Start Tour · 90 s or choose an environment and stage.','Inject a fault. After four seconds check retries. Turn off Verify transfer and repeat to see a miss.','Click Compare. Change feed and impurity load. Compare recovery and purity against fixed settings.']
+html('instructions','<ol>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+controls.map((el,i)=>{el.title=el.parentNode.title=tips[i];return '<p><strong>'+Array.from(el.parentNode.childNodes).filter(x=>x.nodeType===3||x.tagName==='SPAN').map(x=>x.textContent).join('')+'</strong> — '+tips[i]+'</p>'}).join(''))
+html('legend',['Transfer fault','Cell offline','Duty limited'].map((v,i)=>'<span><span style="color:'+['#ff6348','#8995a2','#ffa500'][i]+'">●</span> '+v+'</span>').join(''))
+let hints=['Pause or resume','Reset conditions and counters','Show fixed settings for the same feed','Simulate an incomplete transfer','Test duty limiting','Veolia tour before and after shredding','Copy mode link without slider values','Displayed cell count','Material state']
+;['pause','reset','compare','fault','hot','demo','share','layout','state'].forEach((id,i)=>$(id).title=hints[i])
+document.querySelectorAll('nav button,#modes button').forEach(el=>el.title='Select: '+el.textContent)
+$('spec').insertAdjacentHTML('afterbegin','<p>Before shredding: expose the part, separate it, verify delivery, independently check composition, then assess reuse or recycling. Commercial value also depends on dismantling cost, throughput and product quality.</p>')
+}
+function splitMass(m){
+let total=+$('r0').value,got=m.recovery*total,blocked=total*(1-m.a),remain=Math.max(0,total*m.a-got)
+let labels=['Recovered','Accessible but missed','Inaccessible']
+let x=[got,remain,blocked],colors=['#53ede0','#ffbb77','#8596ad']
+html('split','<b>'+'Target mass balance · '+total+' kg per 100 kg input'+'</b><div class="track">'+x.map((v,i)=>'<div style="width:'+100*v/total+'%;background:'+colors[i]+'"></div>').join('')+'</div><div class="row">'+x.map((v,i)=>'<span style="color:'+colors[i]+'">'+labels[i]+' '+fmt(v)+' kg'+'</span>').join('')+'</div><small>'+'Recovery of accessible target: '+(m.a?pct(m.recovery/m.a):'—')+' · of total target: '+pct(m.recovery)+' · '+(blocked>remain?'Access is the main constraint. More passes cannot release enclosed parts.':'Test the effect of feed rate and additional passes.')+'</small>')
+}
+
+const fmt=n=>n.toFixed(2),pct=n=>fmt(100*n)+'%',ver=()=>$('verify').checked
+function calc(adapt){
+let [c,i,z,f,N,a]=ranges.map((_,j)=>+$('r'+j).value);c/=100;i/=100;f/=100;a/=100
+let active=$('disable').checked?1-Math.round(matrix/5)/matrix:1,speed=adapt?Math.min(f,active*(1-.38*i)):f,temp=24+40*speed+15*i+(t-over<9?55-5*(t-over):0),duty=Math.min(1,70/temp),v=adapt&&ver(),loss=t-fail<4?.42:0
+let r=Math.max(0,.97-.21*i-.003*Math.abs(z-50)-.23*speed-.07*+$('state').value)*active*duty*(1-loss)
+let caught=1-(1-r)**N,recovery=a*caught,wrong=(1-c)*(1-(1-(.004+.08*i*speed)*active*duty)**N)
+if(v){wrong*=.5;recovery+=a*(1-caught)*r*.5}
+let m=c*recovery,kg=100*speed/(N+(v?.5:0))
+return {recovery,purity:m/(m+wrong||1),kg,energy:m?(.3+1.5*duty*active)/(kg*m):null,temp,duty,m,wrong,r,N,a,active}}
+function update(){
+ranges.forEach((_,i)=>put('o'+i,$('r'+i).value+(i===4?'':'%')))
+model=calc(true);base=calc(false);let m=model,w=env==='weee',cl=env==='terrestrial'&&post
+let titles=[cl?'Treatment':'Recovery',cl?'Selectivity':'Purity','Feed · kg/h','kWh/kg target']
+let vals=x=>[pct(x.recovery),pct(x.purity),fmt(x.kg),x.energy===null?'—':fmt(x.energy)]
+html('metrics',titles.map((s,i)=>'<div class="metric">'+s+'<div class="value">'+vals(m)[i]+'</div>'+(cmp?'<small>'+'Fixed '+vals(base)[i]+'</small>':i<2?'<div class="track"><div style="width:'+vals(m)[i]+'"></div></div>':'')+'</div>').join(''))
+$('split').hidden=!w;if(w)splitMass(m)
+html('balance','<small>'+'Illustrative 100 kg batch · target in product '+fmt(m.m*100)+' kg · impurities '+fmt(m.wrong*100)+' kg · remainder '+fmt(100*(1-m.m-m.wrong))+' kg. '+(w?'Independent composition analysis required.':'')+'</small>')
+html('heat','Heat'+' '+Math.round(m.temp)+' °C · '+'duty'+' '+Math.round(100*m.duty)+'%'+(m.duty<1?' · limited':'')+'<div class="track"><div style="background:'+(m.temp>70?'orange':'#55dacf')+';width:'+Math.min(100,m.temp)+'%"></div></div>')
+html('formula','<p>Illustrative control model, not measurements or a field solver. All coefficients are assumed. Environments illustrate different tasks with one selection model; for cells and sintering the balance is an analogy only.</p>'+'<p>R = a × [1 − (1 − r)ᴺ] = '+pct(m.a*(1-(1-m.r)**m.N))+' · a = '+pct(m.a)+' · r = '+pct(m.r)+' · N = '+m.N+'</p>'+'<p>r is an assumed per-pass probability driven by size, feed, impurities, state, heat and active cells. Adaptation caps feed. Verification gives half the accessible remainder one extra attempt and rejects half of false captures, assumptions for bench testing. Purity is the target share in the product. Energy intensity divides assumed power (0.3–1.8 kW) by target kg/h. 70 °C is illustrative, not a demagnetisation limit. Fixed mode uses the same passes without correction or verification.</p>')
+put('pause',paused?'▶ '+'Play':'Ⅱ '+'Pause')
+put('status',Math.round(matrix*m.active)+' / '+matrix+' active · retries '+retries+' · missed '+miss)
+}
+function choose(i,b){movie=false;env=names[i];post=b&&(i===0||i===3);reset();setup()}
+function fault(){fail=t;checked=false;paused=false;update()}
+$('fault').onclick=fault;$('hot').onclick=()=>{over=t;update()}
+$('compare').onclick=()=>{cmp=!cmp;setup()}
+$('pause').onclick=()=>{paused=!paused;update()};$('reset').onclick=()=>{p={};$('disable').checked=false;$('verify').checked=true;choose(names.indexOf(env),post)}
+$('layout').onchange=()=>{matrix=+$('layout').value;update()}
+for(let id of ['verify','disable','state'])$(id).onchange=update
+function tour(){reset();movie=true;env='weee';post=false;matrix=37;cmp=false;p={};$('verify').checked=true;$('disable').checked=false;setup()}
+$('demo').onclick=()=>movie?choose(0,false):tour()
+$('share').onclick=async()=>{let u=new URL(location.href);u.search=new URLSearchParams({env,stage:post?'post':'pre',lang:'en',...(cmp?{mode:'compare'}:{}),...(movie?{demo:'veolia90'}:{})});$('copybox').value=u.href;$('copybox').hidden=false;$('copybox').select();put('notice',location.protocol==='file:'?'Local path. Send the HTML file instead.':'Mode link, excluding slider settings');if(location.protocol!=='file:')try{await navigator.clipboard.writeText(u.href);put('notice','Mode link copied')}catch{}}
+const cv=$('cv'),g=cv.getContext('2d'),pi=Math.PI
+function path(x,y,r,n){g.beginPath();for(let j=0;j<n;j++){let a=2*pi*j/n+pi/2;g.lineTo(x+r*Math.cos(a),y+.62*r*Math.sin(a))}g.closePath()}
+function ring(x,y,r,c,width){g.beginPath();g.ellipse(x,y,r,.62*r,0,0,2*pi);g.strokeStyle=c;g.lineWidth=width;g.stroke()}
+function draw(){
+let W=cv.clientWidth,H=cv.clientHeight,D=Math.min(2,devicePixelRatio);if(cv.width!==Math.round(W*D)||cv.height!==Math.round(H*D)){cv.width=W*D;cv.height=H*D}
+let S=Math.min(W/805,(H-106)/320)*D;g.setTransform(S,0,0,S,cv.width/2,cv.height/2-3*D);g.clearRect(-2000,-2000,4000,4000)
+for(let i=-20;i<=20;i++)for(let a of [-1,1]){g.beginPath();g.moveTo(-750,i*36-a*310);g.lineTo(750,i*36+a*310);g.strokeStyle='#42789526';g.lineWidth=1;g.stroke()}
+let C=color[phase],bad=t-fail<4,n=matrix===16?4:matrix===37?7:32,r=matrix===37?34:207/n,idx=0
+for(let j=0;j<n;j++){let l=n-(matrix===37?Math.abs(j-3):0);for(let i=0;i<l;i++){
+let x=(i-(l-1)/2)*r*1.72,y=(j-(n-1)/2)*r*.96,off=$('disable').checked&&idx++%5===2,light=(1+Math.cos(x/62+y/53-t*2))*.5
+let c=off?'#8995a2':bad&&Math.abs(x)<60&&Math.abs(y)<38?'#ff6348':C
+for(let z of (n===32?[0]:[16,8,0])){path(x,y+z,r*.95,6);g.fillStyle=z?'#092033':'#0a1a2e';g.fill();g.strokeStyle=c+(z?'45':'aa');g.lineWidth=n>10?.6:1.5;g.stroke()}
+g.globalAlpha=off?.06:.08+.38*light;g.fillStyle=c;g.fill();g.globalAlpha=1
+if(n<10){path(x,y,r*.68,6);g.strokeStyle=c+'8f';g.stroke();g.shadowBlur=light*16;g.shadowColor=c;path(x,y,r*.21,6);g.fillStyle=c;g.fill();g.shadowBlur=0}
+}}
+for(let a of [-1,1]){let x=302*a;for(let j=16;j>=0;j-=4)ring(x,28+j,68,a<0?'#657d92':'#36bda9',3);ring(x,27,54,'#224459',15)
+g.fillStyle='#bdd2e5';g.font='bold 17px monospace';g.textAlign='center';g.fillText(a<0?'FEED':'OUTPUT',x,109)}
+if(env==='weee'&&!post){for(let j=21;j>=-21;j-=3)ring(-302,j,46,j%2?'#54697a':'#93a9bc',4)
+for(let i=0;i<12;i++){let a=i*pi/6;path(-302+37*Math.cos(a),-23+23*Math.sin(a),11,6);g.fillStyle=i%2?'#f69244':'#bc6437';g.fill();g.strokeStyle='#ffd492';g.stroke()}
+ring(-302,-23,25,'#142433',13);ring(-302,-23,18,'#bacbd6',5)}
+else for(let i=0;i<70;i++){path(-302+Math.sin(17*i)*44,i%45-27,3+i%7,env==='bio'?24:5);g.fillStyle=['#7b9baf','#c68e5f','#54ced0','#e6bb74'][i%4];g.fill()}
+for(let i=0;i<13;i++){path(300+Math.sin(i*12)*34,20-2*i,9,6);g.fillStyle=i%2?'#e7a14f':'#ffd691';g.fill()}
+function Y(u){return -Math.sin(pi*u)*123-12}
+g.beginPath();for(let i=0;i<=100;i++)g.lineTo(-290+5.8*i,Y(i/100));g.setLineDash([6,8]);g.lineDashOffset=-t*22;g.strokeStyle='#c5e1f3a0';g.lineWidth=2;g.stroke();g.setLineDash([])
+let u=bad?.38:t-fail<8?(retried?.38+.62*(t-fail-4)/4:.38):movie&&t<20?0:Math.min(1,Math.max(0,(t%8-2)/4.5)),x=-290+580*u,y=Y(u)
+for(let k=0;k<4;k++)ring(x,y,22+k*6,bad?'#ff6549':C+['dd','99','55','33'][k],2)
+g.shadowBlur=16;g.shadowColor=C;for(let j=6;j>=0;j-=2){path(x,y+j,18,env==='bio'?20:6);g.fillStyle=j?'#cb7d29':'#ffce78';g.fill()}g.shadowBlur=0
+}
+
+function frame(now){
+if(!movie&&chapter===3&&!paused)chapter=-1;if(!paused&&last)t+=Math.min(1,(now-last)/1000);last=now
+if(movie){let j=t<20?0:t<45?1:t<70?2:3;if(j!==chapter){chapter=j;if(j===2)fault();if(j===3){post=true;setup()}}if(t>=90){t=90;paused=true;movie=false;setup()}}
+if(t-fail>=4&&!checked&&fail>=0){checked=true;retried=ver();if(retried)retries++;else miss++;update()}
+if(t-over<9.3&&!paused)update()
+phase=Math.floor(t%8/2);if(movie&&chapter===0)phase=0;if(t-fail<4)phase=3
+for(let [i,e] of [...$('loop').children].entries()){e.style.borderColor=i===phase?color[i]:'';e.style.color=i===phase?color[i]:'';e.style.background=i===phase?color[i]+'14':''}
+put('clock',movie||chapter===3?' · '+Math.floor(t)+' / 90 s':'')
+let actions=['Measure local response','Select active cells','Apply a local field',ver()?'Verify the outcome':'Verification off']
+let titles=['Locate magnet-bearing parts','Capture and route around steel','Incomplete transfer and retry','After shredding · cascaded separation']
+put('action',t-fail<4?'Fault: incomplete transfer':t-fail<8?(retried?'Neighbouring cells retry capture':'Unverified miss'):chapter>=0?titles[chapter]:actions[phase])
+put('info',chapter===0?$('why').textContent:chapter===3?'Proposed magnet bench: 9 months · €120,000 subject to funding':env==='weee'&&!post?'Preserve the component before shredding. Composition requires separate analysis.':'Model visualisation · schematic motion')
+draw();requestAnimationFrame(frame)}
+if(!['weee','terrestrial'].includes(env))post=false
+if(q.get('demo')==='veolia90')tour();else setup();requestAnimationFrame(frame)
+</script></html>
